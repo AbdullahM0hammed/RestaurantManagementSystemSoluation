@@ -1,4 +1,5 @@
-
+using RestaurantManagementSystem.Application;
+using RestaurantManagementSystem.Infrastructure;
 namespace RestaurantManagement.Web
 {
     public class Program
@@ -7,15 +8,20 @@ namespace RestaurantManagement.Web
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            #region Add services to the container.
             // Add services to the container.
-
+            builder.Services.AddApplicationServices();
+            builder.Services.AddInfrastructureServices(builder.Configuration);
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            #endregion
+
             var app = builder.Build();
 
+            #region  Configure the HTTP request pipeline.
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
@@ -30,7 +36,8 @@ namespace RestaurantManagement.Web
 
             app.MapControllers();
 
-            app.Run();
+            app.Run(); 
+            #endregion
         }
     }
 }
