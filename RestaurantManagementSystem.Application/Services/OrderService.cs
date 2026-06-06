@@ -5,18 +5,22 @@ using RestaurantManagementSystem.Application.Common.Exceptions;
 using RestaurantManagementSystem.Application.DTOs.Orders;
 using RestaurantManagementSystem.Domain.Entities;
 using RestaurantManagementSystem.Domain.Enums;
+using FluentValidation;
+using RestaurantManagementSystem.Application.Common.Validation;
 
 namespace RestaurantManagementSystem.Application.Services
 {
     public class OrderService : IOrderService
     {
+        private readonly IValidator<CreateOrderRequest> _createOrderValidator;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public OrderService(IUnitOfWork unitOfWork, IMapper mapper)
+        public OrderService(IUnitOfWork unitOfWork, IMapper mapper, IValidator<CreateOrderRequest> createOrderValidator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _createOrderValidator = createOrderValidator;
         }
 
         public async Task<OrderDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -29,8 +33,7 @@ namespace RestaurantManagementSystem.Application.Services
             return _mapper.Map<OrderDto>(order);
         }
 
-        public async Task<IReadOnlyList<OrderDto>> GetByCustomerIdAsync(
-            string customerId,
+        public async Task<IReadOnlyList<OrderDto>> GetByCustomerIdAsync(string customerId,
             CancellationToken cancellationToken = default)
         {
             var orders = await _unitOfWork.Orders.GetOrdersByCustomerIdAsync(customerId, cancellationToken);
@@ -38,15 +41,18 @@ namespace RestaurantManagementSystem.Application.Services
             return _mapper.Map<IReadOnlyList<OrderDto>>(orders);
         }
 
-        public async Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
+        public async Task<OrderDto> CreateAsync(CreateOrderRequest request,string customerId,string customerName,
+          CancellationToken cancellationToken = default)
         {
-            if (request.Items is null || request.Items.Count == 0)
-                throw new BadRequestException("Order must contain at least one item.");
+            await ValidationHelper.ValidateRequestAsync(
+                _createOrderValidator,
+                request,
+                cancellationToken);
 
             var order = new Order
             {
-                CustomerId = request.CustomerId,
-                CustomerName = request.CustomerName,
+                CustomerId = customerId,
+                CustomerName = customerName,
                 CustomerPhone = request.CustomerPhone,
                 DeliveryAddress = request.DeliveryAddress,
                 OrderDateUtc = DateTime.UtcNow,
@@ -57,10 +63,9 @@ namespace RestaurantManagementSystem.Application.Services
 
             foreach (var itemRequest in request.Items)
             {
-                if (itemRequest.Quantity <= 0)
-                    throw new BadRequestException("Order item quantity must be greater than zero.");
-
-                var menuItem = await _unitOfWork.MenuItems.GetByIdAsync(itemRequest.MenuItemId, cancellationToken);
+                var menuItem = await _unitOfWork.MenuItems.GetByIdAsync(
+                    itemRequest.MenuItemId,
+                    cancellationToken);
 
                 if (menuItem is null)
                     throw new NotFoundException(nameof(MenuItem), itemRequest.MenuItemId);
@@ -88,15 +93,14 @@ namespace RestaurantManagementSystem.Application.Services
             await _unitOfWork.Orders.AddAsync(order, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-            var createdOrder = await _unitOfWork.Orders.GetOrderWithItemsAsync(order.Id, cancellationToken);
+            var createdOrder = await _unitOfWork.Orders.GetOrderWithItemsAsync(
+                order.Id,
+                cancellationToken);
 
             return _mapper.Map<OrderDto>(createdOrder);
         }
-
-        public async Task UpdateStatusAsync(
-            int id,
-            UpdateOrderStatusRequest request,
-            CancellationToken cancellationToken = default)
+        public async Task UpdateStatusAsync(int id,UpdateOrderStatusRequest request,
+           CancellationToken cancellationToken = default)
         {
             var order = await _unitOfWork.Orders.GetByIdAsync(id, cancellationToken);
 
@@ -104,8 +108,6 @@ namespace RestaurantManagementSystem.Application.Services
                 throw new NotFoundException(nameof(Order), id);
 
             order.Status = request.Status;
-
-            _unitOfWork.Orders.Update(order);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }

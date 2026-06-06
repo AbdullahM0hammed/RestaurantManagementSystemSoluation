@@ -4,24 +4,25 @@ using RestaurantManagementSystem.Application.Abstractions.Services;
 using RestaurantManagementSystem.Application.Common.Exceptions;
 using RestaurantManagementSystem.Application.DTOs.Categories;
 using RestaurantManagementSystem.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using FluentValidation;
+using RestaurantManagementSystem.Application.Common.Validation;
 
 namespace RestaurantManagementSystem.Application.Services
 {
 
     public class CategoryService : ICategoryService
     {
+        private readonly IValidator<CreateCategoryRequest> _createCategoryValidator;
+        private readonly IValidator<UpdateCategoryRequest> _updateCategoryValidator;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
 
-        public CategoryService(IUnitOfWork unitOfWork, IMapper mapper)
+        public CategoryService(IUnitOfWork unitOfWork, IMapper mapper, IValidator<CreateCategoryRequest> createCategoryValidator, IValidator<UpdateCategoryRequest> updateCategoryValidator)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _createCategoryValidator = createCategoryValidator;
+            _updateCategoryValidator = updateCategoryValidator;
         }
 
         public async Task<IReadOnlyList<CategoryDto>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -43,6 +44,7 @@ namespace RestaurantManagementSystem.Application.Services
 
         public async Task<CategoryDto> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken = default)
         {
+            await ValidationHelper.ValidateRequestAsync(_createCategoryValidator,request,cancellationToken);
             var category = _mapper.Map<Category>(request);
 
             await _unitOfWork.Categories.AddAsync(category, cancellationToken);
@@ -53,6 +55,7 @@ namespace RestaurantManagementSystem.Application.Services
 
         public async Task UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken cancellationToken = default)
         {
+            await ValidationHelper.ValidateRequestAsync(_updateCategoryValidator,request,cancellationToken);
             if (id != request.Id)
                 throw new BadRequestException("Route id does not match request id.");
 

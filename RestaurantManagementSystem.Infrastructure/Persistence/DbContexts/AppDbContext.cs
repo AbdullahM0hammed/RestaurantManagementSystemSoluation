@@ -1,12 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using RestaurantManagementSystem.Domain.Common;
 using RestaurantManagementSystem.Domain.Entities;
+using RestaurantManagementSystem.Infrastructure.Identity;
 
 namespace RestaurantManagementSystem.Infrastructure.Persistence.DbContexts
 {
 
-    public class AppDbContext : DbContext
+    public class AppDbContext : IdentityDbContext<ApplicationUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
@@ -25,7 +27,6 @@ namespace RestaurantManagementSystem.Infrastructure.Persistence.DbContexts
         {
             base.OnModelCreating(modelBuilder);
 
-            // Apply all IEntityTypeConfiguration classes from this assembly
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
 
@@ -38,8 +39,7 @@ namespace RestaurantManagementSystem.Infrastructure.Persistence.DbContexts
 
         private void UpdateAuditableEntities()
         {
-            var entries = ChangeTracker
-                .Entries<AuditableEntity>();
+            var entries = ChangeTracker.Entries<AuditableEntity>();
 
             foreach (var entry in entries)
             {

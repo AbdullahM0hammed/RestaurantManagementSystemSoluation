@@ -11,11 +11,11 @@ namespace RestaurantManagementSystem.Application.Abstractions.Services
     {
         Task<OrderDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
-        Task<IReadOnlyList<OrderDto>> GetByCustomerIdAsync(string customerId, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<OrderDto>> GetByCustomerIdAsync(string customerId,CancellationToken cancellationToken = default);
 
-        Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default);
+        Task<OrderDto> CreateAsync(CreateOrderRequest request,string customerId,string customerName,CancellationToken cancellationToken = default);
 
-        Task UpdateStatusAsync(int id, UpdateOrderStatusRequest request, CancellationToken cancellationToken = default);
+        Task UpdateStatusAsync(int id,UpdateOrderStatusRequest request,CancellationToken cancellationToken = default);
 
         Task DeleteAsync(int id, CancellationToken cancellationToken = default);
     }

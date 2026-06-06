@@ -1,4 +1,5 @@
-﻿using RestaurantManagementSystem.Application.DTOs.MenuItems;
+﻿using RestaurantManagementSystem.Application.Common.Pagination;
+using RestaurantManagementSystem.Application.DTOs.MenuItems;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,10 @@ namespace RestaurantManagementSystem.Application.Abstractions.Services
         Task<IReadOnlyList<MenuItemDto>> GetAvailableAsync(CancellationToken cancellationToken = default);
 
         Task<IReadOnlyList<MenuItemDto>> GetByCategoryIdAsync(int categoryId, CancellationToken cancellationToken = default);
+
+        Task<PagedResult<MenuItemDto>> GetPagedAsync(
+            MenuItemQueryParameters queryParameters,
+            CancellationToken cancellationToken = default);
 
         Task<MenuItemDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
