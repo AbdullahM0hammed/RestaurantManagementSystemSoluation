@@ -12,4 +12,5 @@ namespace RestaurantManagementSystem.Application.DTOs.Orders
 
         public int Quantity { get; set; }
     }
+
 }

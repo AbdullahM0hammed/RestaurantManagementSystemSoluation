@@ -1,4 +1,5 @@
-﻿using RestaurantManagementSystem.Domain.Entities;
+﻿using RestaurantManagementSystem.Application.DTOs.MenuItems;
+using RestaurantManagementSystem.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,6 +22,14 @@ namespace RestaurantManagementSystem.Application.Abstractions.Persistence
 
         Task<IReadOnlyList<MenuItem>> GetMenuItemsByCategoryIdAsync(
             int categoryId,
+            CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<MenuItem>> GetPagedAsync(
+            MenuItemQueryParameters queryParameters,
+            CancellationToken cancellationToken = default);
+
+        Task<int> GetCountAsync(
+            MenuItemQueryParameters queryParameters,
             CancellationToken cancellationToken = default);
     }
 }
